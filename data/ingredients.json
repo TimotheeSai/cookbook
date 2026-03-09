@@ -1,0 +1,44 @@
+[
+    {
+        "id": "flour-001",
+        "name": "All-purpose flour",
+        "default_unit": "grams",
+        "category": "dry-goods"
+    },
+    {
+        "id": "sugar-001",
+        "name": "Granulated sugar",
+        "default_unit": "grams",
+        "category": "dry-goods"
+    },
+    {
+        "id": "butter-001",
+        "name": "Butter",
+        "default_unit": "grams",
+        "category": "dairy"
+    },
+    {
+        "id": "eggs-001",
+        "name": "Eggs",
+        "default_unit": "pieces",
+        "category": "dairy"
+    },
+    {
+        "id": "salt-001",
+        "name": "Salt",
+        "default_unit": "grams",
+        "category": "spices"
+    },
+    {
+        "id": "baking-powder-001",
+        "name": "Baking powder",
+        "default_unit": "grams",
+        "category": "leavening"
+    },
+    {
+        "id": "vanilla-001",
+        "name": "Vanilla extract",
+        "default_unit": "milliliters",
+        "category": "extracts"
+    }
+]
