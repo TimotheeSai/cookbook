@@ -1,6 +1,6 @@
 use serde::Deserialize;
 use serde::Serialize;
-use serde_json;
+//use serde_json;
 //use crate::models::Ingredient;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -35,15 +35,16 @@ impl Markdown for Recipe {
         //    .replace("# Instructions\n", "")
         //    .trim()
         //    .to_string();
-        recipe.instructions =
-            parts[2].split("# Instructions\n").collect::<Vec<&str>>()[1].to_string();
+        recipe.instructions = parts[2].split("# Instructions\n").collect::<Vec<&str>>()[1]
+            .trim()
+            .to_string();
         Ok(recipe)
     }
 
     fn to_markdown(&self) -> Result<String, Box<dyn std::error::Error>> {
         let yaml = serde_yaml::to_string(self)?;
         Ok(format!(
-            "---\n{}\n---\n#Instructions\n\n{}",
+            "---\n{}\n---\n# Instructions\n\n{}",
             yaml, self.instructions
         ))
     }
@@ -58,22 +59,22 @@ impl Markdown for Recipe {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use indoc::indoc;
 
     #[test]
     fn test_parse_recipe_from_markdown() {
-        // Arrange: set up test data
-        let markdown_content = r#"---
-id: test-001
-name: Test Recipe
-prep_time_minutes: 10
-cook_time_minutes: 20
-ingredients: []
----
-# Instructions
-Cook it well"#;
-        // Act: call the function
+        let markdown_content = indoc! {r#"
+            ---
+            id: test-001
+            name: Test Recipe
+            prep_time_minutes: 10
+            cook_time_minutes: 20
+            ingredients: []
+            ---
+            # Instructions
+            Cook it well
+        "#};
         let result = Recipe::from_markdown(markdown_content);
-        // Assert: check the results
         assert!(result.is_ok());
         let recipe = result.unwrap();
         assert_eq!(recipe.name, "Test Recipe");
@@ -97,33 +98,40 @@ Cook it well"#;
 
         assert!(markdown.contains("Test Recipe"));
         assert!(markdown.contains("Cook it well"));
-//        let content = r#"---
-//id: test-001
-//name: Test Recipe
-//ingredients: []
-//instructions: Cook it well
-//prep_time_minutes: 10
-//cook_time_minutes: 20
-//
-//---
-//#Instructions
-//
-//Cook it well
-//"#;
-//
-        //assert!(markdown.eq(content));
-        assert!(markdown.eq("---
-id: test-001
-name: Test Recipe
-ingredients: []
-instructions: Cook it well
-prep_time_minutes: 10
-cook_time_minutes: 20
+        let content = indoc! {r#"
+            ---
+            id: test-001
+            name: Test Recipe
+            ingredients: []
+            instructions: Cook it well
+            prep_time_minutes: 10
+            cook_time_minutes: 20
 
----
-#Instructions
+            ---
+            # Instructions
 
-Cook it well"));
+            Cook it well"#};
 
+        assert!(markdown.eq(content));
+    }
+
+    #[test]
+    fn test_parsing_keep_content() {
+        let recipe = Recipe {
+            id: "test-001".to_string(),
+            name: "Test Recipe".to_string(),
+            ingredients: vec![],
+            instructions: "Cook it well".to_string(),
+            prep_time_minutes: 10,
+            cook_time_minutes: 20,
+        };
+
+        let stringified = Recipe::to_markdown(&recipe);
+        assert!(stringified.is_ok());
+
+        let parsed = Recipe::from_markdown(&stringified.unwrap());
+        assert!(parsed.is_ok());
+
+        assert_eq!(parsed.unwrap(), recipe);
     }
 }

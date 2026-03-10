@@ -1,6 +1,6 @@
 mod ingredient_manager;
-mod recipe_manager;
 mod models;
+mod recipe_manager;
 //mod errors;
 //mod markdowns;
 
@@ -13,10 +13,9 @@ fn main() {
         Ok(ingredients) => println!("All ingredients:\n{:#?}", ingredients),
         Err(e) => println!("Error ingredients: {}", e),
     }
-    
+
     match parse_markdown_recipe("data/recipes/recipe-001.md") {
         Ok(recipe) => println!("{:#?}", recipe),
         Err(e) => println!("Error recipe: {}", e),
     }
-    
 }
