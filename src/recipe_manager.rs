@@ -66,7 +66,7 @@ pub fn list_recipes(path: Option<&str>) -> Result<Vec<Recipe>, RecipeError> {
             let file_path = path.to_string_lossy().to_string();
             match parse_markdown_recipe(&file_path) {
                 Ok(value) => recipes.push(value),
-                Err(e) => eprintln!("Could not parse file {}\n{}", &file_path, e),
+                Err(e) => eprintln!("⚠️  Warning: Could not parse file {}\n{}", &file_path, e),
             }
         }
     }

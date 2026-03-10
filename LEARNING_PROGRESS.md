@@ -60,48 +60,62 @@
 - Tests use unique test directories to avoid conflicts
 - All CRUD functions return `Result<T, Box<dyn std::error::Error>>`
 
+### Phase 5: Error Management & CLI Foundation (In Progress)
+- Created custom error type `RecipeError` using `thiserror` crate
+- Error variants: `Io`, `Yaml`, `RecipeNotFound`, `InvalidRecipe`, `DirectoryError`
+- Automatic error conversion with `#[from]` attribute
+- Updated all CRUD functions to return `Result<T, RecipeError>`
+- Learning error handling patterns: `?` operator, `map_err()`, closures
+- Understanding closure syntax: `|param| body`
+- Implemented CLI module structure planning
+- Created comprehensive README with Rust command reference
+
 ## Current Status
 
 **Phase 4: CRUD Operations ✓ COMPLETE**
+**Phase 5: Error Management ✓ COMPLETE**
+**Phase 5: CLI Foundation - IN PROGRESS**
 
-Ready for Phase 5: CLI Interface
+Next: Implement CLI menu system and handlers
 
 ### What We Accomplished This Session
-1. **Reviewed CRUD implementation**:
-   - `save_recipe()` - writes to `data/recipes/{id}.md`
-   - `list_recipes()` - iterates directory, filters `.md` files
-   - `update_recipe()` - overwrites existing files
-   - `delete_recipe()` - removes files via `fs::remove_file()`
+1. **Error Management Refactoring**:
+   - Created custom `RecipeError` enum using `thiserror` crate
+   - Implemented `#[from]` attribute for automatic error conversion
+   - Updated all CRUD functions to use precise error types
+   - Learned `map_err()` for custom error transformation
+   - Understanding closures and their syntax
 
-2. **Set up comprehensive testing**:
-   - `TestEnv` struct for automatic test directory management
-   - Unique test directories per test using `AtomicUsize` counter
-   - Automatic cleanup using `Drop` trait
-   - Tests run safely in parallel
+2. **CLI Planning & Foundation**:
+   - Designed CLI menu structure (6 options)
+   - Planned helper functions for input handling
+   - Learned about `print!()` vs `println!()` differences
+   - Discovered console clearing techniques
+   - Planned error handling in CLI handlers
 
-3. **Deep Learning on Rust Fundamentals**:
-   - Understanding `Result<T, E>` and `Ok()`/`Err()` patterns
-   - Pattern matching with `match` for error handling
-   - The `?` operator for error propagation
-   - `Box<dyn std::error::Error>` for flexible error types
-   - Lifetime parameters (`'a`) and when they're needed
-   - String types: `&str` vs `String` (ownership, mutability, allocation)
-   - Memory concepts: Stack vs Heap
-   - File I/O: `fs::read_dir()`, `fs::write()`, `fs::remove_file()`
-   - Thread-safe atomics: `AtomicUsize` with `Ordering::SeqCst`
-   - Rust macros: `println!`, `vec!`, `assert_eq!`, `#[derive]`, `#[test]`, `#[cfg]`
-   - Raw string literals: `r#"..."#` syntax and when to use them
+3. **Documentation**:
+   - Created comprehensive README.md with Rust command reference
+   - Documented all common Rust/Cargo commands
+   - Added troubleshooting guide
+   - Documented project structure and recipe format
+
+4. **Deep Learning on Rust Patterns**:
+   - Custom error types with `thiserror` and `#[derive]`
+   - Closure syntax: `|param| body` with type inference
+   - Error handling with `if let Err(e)`, `match`, `.ok()`, `.is_err()`
+   - Error transformation with `.map_err()` and closures
+   - Console I/O with `print!()`, `println!()`, `io::stdin()`
+   - Understanding when to use each error handling pattern
 
 ## Key Concepts Learned This Session
-- Error handling patterns: `match`, `?` operator, error propagation
-- Ownership and borrowing: `String` vs `&str` trade-offs
-- Memory management: Stack allocation vs Heap allocation
-- File system operations: reading/writing/deleting files
-- Test isolation: Unique directories, parallel safety, cleanup
-- Atomic operations for thread-safe counters
-- Macro system: compile-time code generation
-- Lifetime parameters for reference management
-- Type system: `Result`, `Option`, pattern matching
+- Custom error types with `thiserror` crate
+- Automatic error conversion with `#[from]` attribute
+- Error handling patterns: `if let Err()`, `match`, `.ok()`, `.is_err()`
+- Error transformation with `.map_err()` and closures
+- Closure syntax and when to use closures
+- Console I/O: `print!()` vs `println!()` differences
+- Understanding when to handle vs propagate errors
+- CLI design principles and menu structures
 
 ## File Structure
 ```
@@ -112,22 +126,24 @@ cookbook/
 │       └── (markdown recipe files)
 ├── src/
 │   ├── main.rs
+│   ├── cli.rs               # CLI interface (in progress)
 │   ├── models/
 │   │   ├── mod.rs
-│   │   ├── ingredient.rs
-│   │   └── recipe.rs
+│   │   ├── recipe.rs
+│   │   └── ingredient.rs
 │   ├── ingredient_manager.rs
 │   ├── recipe_manager.rs
-│   ├── markdown.rs (or traits.rs)
-│   └── errors.rs (for Phase 6)
+│   └── errors.rs            # Custom error types
 ├── Cargo.toml
-└── AGENTS.md
+├── README.md                # Rust commands reference
+├── AGENTS.md                # Agent development guidelines
+└── LEARNING_PROGRESS.md     # This file
 ```
 
 ## Notes for Next Session
-- CRUD operations fully implemented and tested
-- Tests use `TestEnv` with `AtomicUsize` for safe parallel execution
-- Round-trip testing (Recipe → markdown → Recipe) may need investigation for exact equality
-- Ready to build CLI menu system in Phase 5
-- Consider using `indoc!` macro for cleaner multi-line test strings
-- All file I/O using `std::fs` without external dependencies
+- Custom error type implemented and working with all CRUD functions
+- CLI module structure planned, ready for implementation
+- Main menu loop skeleton ready to build
+- Error handling with closures working correctly
+- README created with comprehensive Rust command reference
+- Next: Build CLI handlers for list, view, create, edit, delete operations

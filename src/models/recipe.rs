@@ -1,4 +1,5 @@
 use crate::errors::RecipeError;
+use indoc::formatdoc;
 use serde::Deserialize;
 use serde::Serialize;
 //use serde_json;
@@ -25,6 +26,7 @@ pub struct Recipe {
 pub trait Markdown: Sized {
     fn from_markdown(content: &str) -> Result<Self, RecipeError>;
     fn to_markdown(&self) -> Result<String, RecipeError>;
+    fn get_path(&self, path: Option<&str>) -> String;
 }
 
 impl Markdown for Recipe {
@@ -44,10 +46,22 @@ impl Markdown for Recipe {
 
     fn to_markdown(&self) -> Result<String, RecipeError> {
         let yaml = serde_yaml::to_string(self)?;
-        Ok(format!(
-            "---\n{}\n---\n# Instructions\n\n{}",
-            yaml, self.instructions
-        ))
+        Ok(formatdoc! {"
+            ---
+            {yaml}
+            ---
+            # Instructions
+
+            {}
+        ", self.instructions})
+        //Ok(format!(
+        //    "---\n{}\n---\n# Instructions\n\n{}",
+        //    yaml, self.instructions
+        //))
+    }
+
+    fn get_path(&self, path: Option<&str>) -> String {
+        format!("{}/{}.md", path.unwrap_or("data/recipes"), &self.id)
     }
 }
 
@@ -111,7 +125,8 @@ mod tests {
             ---
             # Instructions
 
-            Cook it well"#};
+            Cook it well
+        "#};
 
         assert!(markdown.eq(content));
     }

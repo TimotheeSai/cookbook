@@ -10,11 +10,11 @@ pub enum RecipeError {
 
     #[error("Recipe {0} not found")]
     NotFound(String),
-    //#[error("Invalid recipe data: {0}")]
-    //Invalid(String),
-    //
-    //#[error("Directory error: {0}")]
-    //DirectoryError(String),
+    #[error("Invalid recipe data: {0}")]
+    Invalid(String),
+
+    #[error("File error: {0}")]
+    FileError(String),
 }
 
 #[derive(Error, Debug)]
