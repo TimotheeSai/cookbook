@@ -2,10 +2,10 @@ use serde_json;
 //use serde_yaml;
 use std::fs;
 
-use crate::models::Recipe;
-use crate::models::recipe::Markdown;
+use crate::errors::RecipeError;
+use crate::models::{Markdown, Recipe};
 
-pub fn parse_markdown_recipe(file_path: &str) -> Result<Recipe, Box<dyn std::error::Error>> {
+pub fn parse_markdown_recipe(file_path: &str) -> Result<Recipe, RecipeError> {
     let content = fs::read_to_string(file_path)?;
     Markdown::from_markdown(&content)
 }
@@ -14,21 +14,14 @@ pub fn to_json(recipe: Recipe) -> Result<std::string::String, serde_json::Error>
     serde_json::to_string_pretty(&recipe)
 }
 
-//pub fn save_recipe(recipe: Recipe) -> Result<(), std::io::Error> {
-pub fn save_recipe(
-    recipe: &Recipe,
-    data_path: Option<&str>,
-) -> Result<(), Box<dyn std::error::Error>> {
+pub fn save_recipe(recipe: &Recipe, data_path: Option<&str>) -> Result<(), RecipeError> {
     let path = format!("{}/{}.md", data_path.unwrap_or("data/recipes"), recipe.id);
     let md = recipe.to_markdown()?;
 
     Ok(std::fs::write(path, &md)?)
 }
 
-pub fn update_recipe(
-    recipe: Recipe,
-    data_path: Option<&str>,
-) -> Result<(), Box<dyn std::error::Error>> {
+pub fn update_recipe(recipe: Recipe, data_path: Option<&str>) -> Result<(), RecipeError> {
     let path = format!("{}/{}.md", data_path.unwrap_or("data/recipes"), recipe.id);
     match std::fs::exists(&path) {
         Ok(exists) => match exists {
@@ -36,27 +29,30 @@ pub fn update_recipe(
                 let md = recipe.to_markdown()?;
                 Ok(std::fs::write(path, &md)?)
             }
-            false => Err(format!("File does not exists: {}", path))?,
+            false => Err(RecipeError::NotFound(format!(
+                "File does not exists: {}",
+                path
+            )))?,
         },
         Err(value) => Err(value)?,
     }
 }
 
-pub fn delete_recipe(
-    recipe_id: &str,
-    data_path: Option<&str>,
-) -> Result<(), Box<dyn std::error::Error>> {
+pub fn delete_recipe(recipe_id: &str, data_path: Option<&str>) -> Result<(), RecipeError> {
     let path = format!("{}/{}.md", data_path.unwrap_or("data/recipes"), recipe_id);
     match std::fs::exists(&path) {
         Ok(exists) => match exists {
             true => Ok(std::fs::remove_file(path)?),
-            false => Err(format!("File does not exists: {}", path))?,
+            false => Err(RecipeError::NotFound(format!(
+                "File does not exists: {}",
+                path
+            )))?,
         },
         Err(value) => Err(value)?,
     }
 }
 
-pub fn list_recipes(path: Option<&str>) -> Result<Vec<Recipe>, Box<dyn std::error::Error>> {
+pub fn list_recipes(path: Option<&str>) -> Result<Vec<Recipe>, RecipeError> {
     let files = std::fs::read_dir(path.unwrap_or("data/recipes"))?;
 
     let mut recipes: Vec<Recipe> = Vec::new();

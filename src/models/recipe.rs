@@ -1,3 +1,4 @@
+use crate::errors::RecipeError;
 use serde::Deserialize;
 use serde::Serialize;
 //use serde_json;
@@ -22,12 +23,12 @@ pub struct Recipe {
 }
 
 pub trait Markdown: Sized {
-    fn from_markdown(content: &str) -> Result<Self, Box<dyn std::error::Error>>;
-    fn to_markdown(&self) -> Result<String, Box<dyn std::error::Error>>;
+    fn from_markdown(content: &str) -> Result<Self, RecipeError>;
+    fn to_markdown(&self) -> Result<String, RecipeError>;
 }
 
 impl Markdown for Recipe {
-    fn from_markdown(content: &str) -> Result<Self, Box<dyn std::error::Error>> {
+    fn from_markdown(content: &str) -> Result<Self, RecipeError> {
         let parts: Vec<&str> = content.split("---").collect();
         let mut recipe: Recipe = serde_yaml::from_str(parts[1])?;
         //recipe.instructions = parts[2]
@@ -41,7 +42,7 @@ impl Markdown for Recipe {
         Ok(recipe)
     }
 
-    fn to_markdown(&self) -> Result<String, Box<dyn std::error::Error>> {
+    fn to_markdown(&self) -> Result<String, RecipeError> {
         let yaml = serde_yaml::to_string(self)?;
         Ok(format!(
             "---\n{}\n---\n# Instructions\n\n{}",

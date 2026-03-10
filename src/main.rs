@@ -1,11 +1,11 @@
+mod errors;
 mod ingredient_manager;
 mod models;
 mod recipe_manager;
-//mod errors;
 //mod markdowns;
 
 use ingredient_manager::load_ingredients;
-use models::{Ingredient, Recipe};
+//use models::{Ingredient, Recipe};
 use recipe_manager::parse_markdown_recipe;
 
 fn main() {
