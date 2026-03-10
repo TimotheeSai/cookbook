@@ -2,6 +2,16 @@
 
 This document provides coding guidelines and workflows for agentic coding assistants working in this Rust-based repository.
 
+## IMPORTANT: Code Writing Policy
+
+**The agent is NOT allowed to write any Rust code directly.** Only the user will write the code. The agent's role is to:
+- Guide and explain what code needs to be written
+- Review and analyze existing code
+- Suggest improvements and implementations
+- Help debug and test
+- Track progress and learning objectives
+- Provide detailed instructions for the user to follow
+
 ## Build, Lint, and Test Commands
 
 ### Building
