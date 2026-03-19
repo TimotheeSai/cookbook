@@ -25,7 +25,7 @@ fn display_menu() {
     )
 }
 
-fn read_user_input<T: std::str::FromStr>(prompt: &str) -> String {
+fn read_user_input<T: std::str::FromStr>(prompt: &str) -> Result<T, RecipeError> {
     //clear_screen();
     //
     //if let Err(_) = choice.parse::<u32>() {
@@ -41,8 +41,10 @@ fn read_user_input<T: std::str::FromStr>(prompt: &str) -> String {
     let mut input = String::new();
     io::stdin().read_line(&mut input).ok();
 
-    input.parse::<T>();
-    input.trim().to_string()
+    input
+        .trim()
+        .parse::<T>()
+        .map_err(|_| RecipeError::Invalid(format!("Wrong input, parsing error")))
 }
 
 fn check_recipe_exists(id: &str) -> Result<(), RecipeError> {
@@ -72,12 +74,17 @@ fn handle_list_recipes() -> Result<(), RecipeError> {
 ///- Displays recipe details
 ///- Handles errors
 fn handle_view_recipe() -> Result<(), RecipeError> {
-    let choice = read_user_input::<u32>("Enter recipe ID");
+    //let choice = match read_user_input::<u32>("Enter recipe ID") {
+    //    Ok(choice) => choice,
+    //    Err(err) => return Err(RecipeError::Invalid(format!("Wrong input: {err}"))),
+    //};
+
+    let choice = read_user_input::<u32>("Enter recipe ID")?;
     if !recipe_manager::list_recipes(None)?
         .into_iter()
         .map(|r| r.id)
         .collect::<Vec<String>>()
-        .contains(&choice)
+        .contains(&choice.to_string())
     {
         return Err(RecipeError::NotFound(format!("{choice}")));
     }
@@ -91,14 +98,10 @@ fn handle_view_recipe() -> Result<(), RecipeError> {
 ///- Calls save_recipe()
 ///- Shows success/error message
 fn handle_create_recipe() -> Result<(), RecipeError> {
-    let name = read_user_input::<String>("Enter recipe name");
-    let instructions = read_user_input::<String>("Instructions: ");
-    let prep_time_minutes = read_user_input::<u32>("Prep time (minutes): ")
-        .parse::<u32>()
-        .map_err(|e| RecipeError::Invalid(e.to_string()))?;
-    let cook_time_minutes = read_user_input::<u32>("Cook time (minutes): ")
-        .parse::<u32>()
-        .map_err(|e| RecipeError::Invalid(e.to_string()))?;
+    let name = read_user_input::<String>("Enter recipe name")?;
+    let instructions = read_user_input::<String>("Instructions: ")?;
+    let prep_time_minutes = read_user_input::<u32>("Prep time (minutes): ")?;
+    let cook_time_minutes = read_user_input::<u32>("Cook time (minutes): ")?;
 
     let recipe = Recipe {
         id: name.clone(),
@@ -118,7 +121,7 @@ fn handle_create_recipe() -> Result<(), RecipeError> {
 ///- Lets user modify fields
 ///- Calls update_recipe()
 fn handle_edit_recipe() -> Result<(), RecipeError> {
-    let choice = read_user_input::<String>("Enter recipe ID");
+    let choice = read_user_input::<String>("Enter recipe ID")?;
     check_recipe_exists(&choice)?;
 
     Ok(())
@@ -128,7 +131,7 @@ fn handle_edit_recipe() -> Result<(), RecipeError> {
 ///- Confirms deletion
 ///- Calls delete_recipe()
 fn handle_delete_recipe() -> Result<(), RecipeError> {
-    let choice = read_user_input::<String>("Enter recipe ID");
+    let choice = read_user_input::<String>("Enter recipe ID")?;
     check_recipe_exists(&choice)?;
 
     Ok(())
@@ -142,18 +145,18 @@ pub fn run() {
 
         clear_screen();
 
-        if let Err(_) = choice.parse::<u32>() {
+        if let Err(_) = choice {
             eprintln!("Invalid input. Please enter a number.");
             continue;
         }
 
-        let result = match choice.as_str() {
-            "1" => handle_list_recipes(),
-            "2" => handle_view_recipe(),
-            "3" => Err(RecipeError::NotFound("handle_create_recipes()".to_string())),
-            "4" => Err(RecipeError::NotFound("handle_edit_recipes()".to_string())),
-            "5" => Err(RecipeError::NotFound("handle_delete_recipes()".to_string())),
-            "6" => {
+        let result = match choice.unwrap() {
+            1 => handle_list_recipes(),
+            2 => handle_view_recipe(),
+            3 => handle_create_recipe(),
+            4 => Err(RecipeError::NotFound("handle_edit_recipes()".to_string())),
+            5 => Err(RecipeError::NotFound("handle_delete_recipes()".to_string())),
+            6 => {
                 println!("Exit !");
                 break;
             }
